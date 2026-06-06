@@ -1,41 +1,44 @@
-# aboxes
+# Claude abox
 
-Personal [abox](https://github.com/sandialabs/abox) configurations. Each branch
-holds one pre-configured abox instance: `cd` into a checkout and run `abox up` to
-create and provision it, like `docker compose up`.
+A personal [abox](https://github.com/sandialabs/abox) instance for running
+[Claude Code](https://claude.ai/code) in an isolated VM. Run `abox up` from this
+directory to create and provision it.
 
-## Layout
-
-This `main` branch is a blank-slate scaffold to serve as an example:
-
-```
-abox.yaml                  # instance config (cpus, memory, base image, provisioning)
-scripts/
-  00-abox-setup.sh         # CA certs + proxy setup (needed by every config)
-  01-apply-overlay.sh      # copies overlay/ into the VM filesystem
-overlay/                   # files dropped into the VM root (overlay/etc/... -> /etc/...)
-```
-
-The configurations to actually use are found in this repo's branches.
-
-## Launching a configuration
+## Setup
 
 ```bash
-# pick the configuration branch
-git checkout claude
-# OPTIONAL: check abox.yaml and modify resources according to machine
-# launch the abox
 abox up
 ```
 
-## Creating a new configuration
+## What's Installed
+
+- Docker and docker-compose
+- Node.js and npm
+- Python 3 with venv/pip
+- [uv](https://docs.astral.sh/uv/) (Python package/project manager)
+- Go (latest release)
+- Rust (via rustup)
+- `build-essential`, `pkg-config`, `cmake`, and other build tooling
+- git and gh CLI
+- Claude Code (via the native installer)
+
+`~/.local/bin` is added to `PATH` (where `uv`, `claude`, etc. install), and
+`/usr/local/go/bin` is on `PATH` for Go.
+
+## Network Access
+
+The proxy allowlist is disabled during provisioning (full network), then enforced
+afterward. Only `api.anthropic.com` and `platform.claude.com` are allowed at
+runtime by default. Add domains as needed:
 
 ```bash
-git checkout main
-git checkout -b my-config
-# edit abox.yaml, add scripts/, drop files in overlay/
-abox up
+abox allowlist add claude github.com
+abox allowlist add claude '*.githubusercontent.com'
 ```
 
-The network is unrestricted during provisioning, then locked to `allowlist` in
-`abox.yaml` at runtime. Add the domains your workload needs.
+## Usage
+
+```bash
+abox ssh claude
+claude  # Start Claude Code
+```

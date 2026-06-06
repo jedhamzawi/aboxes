@@ -2,27 +2,25 @@
 # See 'abox yaml' for the full field reference.
 
 version: 1
-name: dev
+name: claude
 cpus: 4
 memory: 8192
 disk: 40G
 base: ubuntu-24.04
 subnet: ""
-
-# Provision scripts run as root inside the VM, in order, on first `abox up`.
-# The network is unrestricted during provisioning; the allowlist is enforced
-# afterward. Add your own scripts under scripts/ and list them here.
 provision:
   - scripts/00-abox-setup.sh
   - scripts/01-apply-overlay.sh
-
-# Files under this directory are copied into the VM filesystem root by
-# scripts/01-apply-overlay.sh (e.g. overlay/etc/foo -> /etc/foo).
+  - scripts/02-nodejs-repo.sh
+  - scripts/03-system-packages.sh
+  - scripts/04-go.sh
+  - scripts/05-rust.sh
+  - scripts/06-claude-code.sh
+  - scripts/07-docker-group.sh
+  - scripts/08-uv.sh
 overlay: overlay
-
 dns:
   upstream: 8.8.8.8:53
-
-# Runtime network allowlist (shared by DNS and HTTP filtering). Empty = nothing
-# allowed once provisioning finishes. Add the domains your workload needs.
-allowlist: []
+allowlist:
+  - api.anthropic.com
+  - platform.claude.com
